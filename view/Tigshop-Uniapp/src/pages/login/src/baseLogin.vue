@@ -122,12 +122,12 @@
                         </view>
                     </view>
                 </view>
-                <view class="rule-text" @click="isChecked = !isChecked">
+                <view class="rule-text">
                     <tig-checkbox v-model:checked="isChecked" />
                     <view class="rule-xieyi">
-                        <text>{{ $t("我已阅读并同意") }}</text>
+                        <text @click="isChecked = !isChecked">{{ $t("我已阅读并同意") }}</text>
                         <text class="special-color" @click.stop="handleLink('/pages/login/mallAgreement?articleSn=fwxy')"> 《{{ $t("服务协议") }}》 </text>
-                        <text>{{ $t("和") }}</text>
+                        <text @click="isChecked = !isChecked">{{ $t("和") }}</text>
                         <text class="special-color" @click.stop="handleLink('/pages/login/mallAgreement?articleSn=ysxy')"> 《{{ $t("隐私协议") }}》 </text>
                     </view>
                 </view>
@@ -569,6 +569,19 @@ const updateUserOpenId = async () => {
     justify-content: center;
     padding-top: 58rpx;
 }
+
+/* #ifdef H5 */
+.login-box {
+    min-height: auto;
+}
+
+.btns-box {
+    position: relative;
+    top: auto;
+    margin-top: 80rpx;
+    padding-bottom: calc(40rpx + env(safe-area-inset-bottom));
+}
+/* #endif */
 
 .rule-xieyi {
     display: flex;

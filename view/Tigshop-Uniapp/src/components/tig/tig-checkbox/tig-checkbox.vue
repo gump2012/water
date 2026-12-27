@@ -1,6 +1,6 @@
 <template>
-    <label class="check" @click="onCheckAll">
-        <up-checkbox :shape="shape" :used-alone="true" :disabled="disabled" :active-color="checkedColor" :checked="checked" :size="size" @change="onCheckAll" />
+    <label class="check" @click.self="onCheckAll">
+        <up-checkbox :shape="shape" :used-alone="true" :disabled="disabled" :active-color="checkedColor" :checked="checked" :size="size" @change.stop="onCheckAll" />
         {{ checkedText }}
     </label>
 </template>
