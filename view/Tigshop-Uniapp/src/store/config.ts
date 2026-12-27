@@ -236,9 +236,6 @@ export const useConfigStore = defineStore("config", {
             }
         },
         setH5Config() {
-            if (this.poweredByStatus != 1) {
-                this.baseInfo.shopTitle += "-powered by tigshop";
-            }
             const metaDescription = document.querySelector('meta[name="description"]');
             if (metaDescription) {
                 metaDescription.setAttribute("content", this.baseInfo.shopDesc);
@@ -252,9 +249,19 @@ export const useConfigStore = defineStore("config", {
             link.href = imageFormat(this.baseInfo.icoImg);
         },
         setH5Title() {
+            const cleanTitle = (this.baseInfo.shopTitle || "")
+                .replace(/tigshop/gi, "")
+                .replace(/开源商城系统/g, "")
+                .replace(/powered by/gi, "")
+                .replace(/^[\s\-–—|]+|[\s\-–—|]+$/g, "")
+                .trim();
+            const title = cleanTitle || "商城";
             uni.setNavigationBarTitle({
-                title: this.baseInfo.shopTitle
+                title
             });
+            // #ifdef H5
+            document.title = title;
+            // #endif
         }
     }
 });

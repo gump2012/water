@@ -18,7 +18,7 @@
                                     <block v-if="userInfo.userRank === cardItem.rankId">
                                         <div class="swiper__slider__current">当前等级</div>
                                     </block>
-                                    <div class="swiper__slider__logo">Tigshop</div>
+                                    <div class="swiper__slider__logo">送水商城</div>
                                     <div class="swiper__slider__item item-color-1">
                                         <div class="swiper__slider__item__name">{{ cardItem.rankName }}</div>
                                         <div class="swiper__slider__item__score">

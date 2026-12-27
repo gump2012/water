@@ -1108,9 +1108,9 @@ CREATE TABLE `config` (
 -- Records of config
 -- ----------------------------
 BEGIN;
-INSERT INTO `config` (`id`, `biz_code`, `biz_val`, `create_time`, `create_by_id`, `create_by_name`, `update_time`, `update_by_id`, `update_by_name`, `is_del`) VALUES (1, 'shopName', 'Tigshop', 1745391693, 0, '', 1745391693, 0, '', 0);
-INSERT INTO `config` (`id`, `biz_code`, `biz_val`, `create_time`, `create_by_id`, `create_by_name`, `update_time`, `update_by_id`, `update_by_name`, `is_del`) VALUES (2, 'shopTitle', 'Tigshop - 开源商城系统', 1745391693, 0, '', 1745391693, 0, '', 0);
-INSERT INTO `config` (`id`, `biz_code`, `biz_val`, `create_time`, `create_by_id`, `create_by_name`, `update_time`, `update_by_id`, `update_by_name`, `is_del`) VALUES (3, 'shopTitleSuffix', 'Tigshop开源商城系统', 1745391693, 0, '', 1745391693, 0, '', 0);
+INSERT INTO `config` (`id`, `biz_code`, `biz_val`, `create_time`, `create_by_id`, `create_by_name`, `update_time`, `update_by_id`, `update_by_name`, `is_del`) VALUES (1, 'shopName', '送水商城', 1745391693, 0, '', 1745391693, 0, '', 0);
+INSERT INTO `config` (`id`, `biz_code`, `biz_val`, `create_time`, `create_by_id`, `create_by_name`, `update_time`, `update_by_id`, `update_by_name`, `is_del`) VALUES (2, 'shopTitle', '送水商城', 1745391693, 0, '', 1745391693, 0, '', 0);
+INSERT INTO `config` (`id`, `biz_code`, `biz_val`, `create_time`, `create_by_id`, `create_by_name`, `update_time`, `update_by_id`, `update_by_name`, `is_del`) VALUES (3, 'shopTitleSuffix', '', 1745391693, 0, '', 1745391693, 0, '', 0);
 INSERT INTO `config` (`id`, `biz_code`, `biz_val`, `create_time`, `create_by_id`, `create_by_name`, `update_time`, `update_by_id`, `update_by_name`, `is_del`) VALUES (4, 'shopKeywords', 'tigshop', 1745391693, 0, '', 1745391693, 0, '', 0);
 INSERT INTO `config` (`id`, `biz_code`, `biz_val`, `create_time`, `create_by_id`, `create_by_name`, `update_time`, `update_by_id`, `update_by_name`, `is_del`) VALUES (5, 'shopDesc', 'Tigshop开源商城系统', 1745391693, 0, '', 1745391693, 0, '', 0);
 INSERT INTO `config` (`id`, `biz_code`, `biz_val`, `create_time`, `create_by_id`, `create_by_name`, `update_time`, `update_by_id`, `update_by_name`, `is_del`) VALUES (6, 'shopLogo', 'https://img.lxxshop.com/img/gallery/202501/1715408024H4wezQfZXKcZkOSMFA.png', 1745391693, 0, '', 1745391693, 0, '', 0);

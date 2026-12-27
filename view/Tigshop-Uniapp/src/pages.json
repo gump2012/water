@@ -398,7 +398,7 @@
         "navigationBarBackgroundColor": "#fff",
         "navigationBarTextStyle": "black",
         "navigationStyle": "custom",
-        "navigationBarTitleText": "tigshop",
+        "navigationBarTitleText": "商城",
         "app-plus": {
             "bounce": "none"
         }
