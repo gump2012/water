@@ -50,6 +50,7 @@
                     @touchstart="start"
                     @touchmove.stop.prevent="move"
                     @touchend="end"
+                    @mousedown="startMouse"
                 >
                     <i :class="['verify-icon iconfont-pc', iconClass]" :style="{ color: iconColor }" />
                     <view
@@ -71,7 +72,7 @@
 
 <script setup lang="ts">
 import { aesEncrypt } from "@/utils/crypto";
-import { onMounted, ref, getCurrentInstance } from "vue";
+import { onMounted, onUnmounted, ref, getCurrentInstance } from "vue";
 import { verificationCaptcha, verificationCheck } from "@/api/verification";
 import { getElementRect } from "@/utils";
 
@@ -165,7 +166,10 @@ const instance = getCurrentInstance();
 
 const getBarArea = async () => {
     try {
-        const res = await getElementRect(".verify-bar-area", instance);
+        let res = await getElementRect(".verify-bar-area", instance?.proxy);
+        if (!res) {
+            res = await getElementRect(".verify-bar-area");
+        }
         if (res) {
             barArea.value = res;
         }
@@ -212,12 +216,11 @@ const applyUIColors = (type: keyof typeof UI_COLORS) => {
     iconColor.value = colors.icon;
 };
 
-const start = (e: TouchEvent) => {
+const startEvent = (clientX: number) => {
     try {
         if (isEnd.value) return;
 
-        const x = e.touches[0].clientX;
-        startLeft.value = Math.floor(x - barArea.value.left);
+        startLeft.value = Math.floor(clientX - barArea.value.left);
         startMoveTime.value = Date.now();
 
         text.value = "";
@@ -228,18 +231,26 @@ const start = (e: TouchEvent) => {
     }
 };
 
-const move = (e: TouchEvent) => {
+const start = (e: TouchEvent) => {
+    startEvent(e.touches[0].clientX);
+};
+
+const startMouse = (e: MouseEvent) => {
+    e.preventDefault();
+    startEvent(e.clientX);
+};
+
+const moveEvent = (clientX: number) => {
     try {
         if (!status.value || isEnd.value) return;
 
-        const x = e.touches[0].clientX;
         const barAreaLeft = barArea.value?.left || 0;
 
         const blockWidth = parseInt(props.blockSize.width);
         const halfBlockWidth = blockWidth / 2;
         const maxWidth = (barArea.value?.width || 0) - halfBlockWidth - 2;
 
-        let movePos = x - barAreaLeft;
+        let movePos = clientX - barAreaLeft;
         movePos = Math.max(halfBlockWidth, Math.min(movePos, maxWidth));
 
         const offset = movePos - startLeft.value;
@@ -251,7 +262,15 @@ const move = (e: TouchEvent) => {
     }
 };
 
-const end = (e: TouchEvent) => {
+const move = (e: TouchEvent) => {
+    moveEvent(e.touches[0].clientX);
+};
+
+const moveMouse = (e: MouseEvent) => {
+    moveEvent(e.clientX);
+};
+
+const endEvent = () => {
     try {
         endMovetime.value = Date.now();
 
@@ -264,6 +283,14 @@ const end = (e: TouchEvent) => {
         console.error("滑块验证结束处理错误:", err);
         refresh();
     }
+};
+
+const end = (_e: TouchEvent) => {
+    endEvent();
+};
+
+const endMouse = () => {
+    endEvent();
 };
 
 const getScaledDistance = () => {
@@ -357,6 +384,18 @@ onMounted(() => {
     setTimeout(() => {
         getBarArea();
     }, 350);
+
+    if (typeof window !== "undefined") {
+        window.addEventListener("mousemove", moveMouse);
+        window.addEventListener("mouseup", endMouse);
+    }
+});
+
+onUnmounted(() => {
+    if (typeof window !== "undefined") {
+        window.removeEventListener("mousemove", moveMouse);
+        window.removeEventListener("mouseup", endMouse);
+    }
 });
 
 defineExpose({
