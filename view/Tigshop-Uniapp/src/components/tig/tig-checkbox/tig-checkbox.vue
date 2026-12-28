@@ -1,8 +1,8 @@
 <template>
-    <label class="check" @click.self="onCheckAll">
-        <up-checkbox :shape="shape" :used-alone="true" :disabled="disabled" :active-color="checkedColor" :checked="checked" :size="size" @change.stop="onCheckAll" />
-        {{ checkedText }}
-    </label>
+    <view class="check">
+        <up-checkbox :shape="shape" :used-alone="true" :disabled="disabled" :active-color="checkedColor" :checked="checked" :size="size" @change="onCheckAll" />
+        <text v-if="checkedText" @click.stop="onCheckAll">{{ checkedText }}</text>
+    </view>
 </template>
 
 <script setup lang="ts">
