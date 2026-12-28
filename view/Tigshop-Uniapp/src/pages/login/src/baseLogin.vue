@@ -106,7 +106,9 @@
             </view>
             <view class="btns-box">
                 <view class="rule-text">
-                    <checkbox class="agreement-checkbox" :checked="isChecked" color="var(--general, #ee0a24)" @change="agreementChange" />
+                    <view class="agreement-checkbox-wrap" @tap.stop="agreementToggle">
+                        <checkbox class="agreement-checkbox" :checked="isChecked" color="var(--general, #ee0a24)" />
+                    </view>
                     <view class="rule-xieyi">
                         <text @click="isChecked = !isChecked">{{ $t("我已阅读并同意") }}</text>
                         <text class="special-color" @click.stop="handleLink('/pages/login/mallAgreement?articleSn=fwxy')"> 《{{ $t("服务协议") }}》 </text>
@@ -207,8 +209,8 @@ const mobileLogin = () => {
     signin();
 };
 
-const agreementChange = (event: any) => {
-    isChecked.value = event.detail.checked;
+const agreementToggle = () => {
+    isChecked.value = !isChecked.value;
 };
 
 const handleLoginType = () => {
@@ -578,6 +580,12 @@ const updateUserOpenId = async () => {
 
 .agreement-checkbox {
     flex: none;
+    pointer-events: none;
+}
+
+.agreement-checkbox-wrap {
+    display: flex;
+    align-items: center;
 }
 
 .rule-xieyi {
