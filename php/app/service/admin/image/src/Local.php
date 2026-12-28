@@ -97,7 +97,7 @@ class Local
      */
     public function getThumb(string $imageUrl, int $width = 0, int $height = 0): string
     {
-        $width = $width > 0 ? ',h_' . $width : '';
+        $width = $width > 0 ? ',w_' . $width : '';
         $height = $height > 0 ? ',h_' . $height : '';
         return $imageUrl . '?x-oss-process=image/resize,m_lfit' . $width . $height;
     }

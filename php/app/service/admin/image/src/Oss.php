@@ -116,7 +116,7 @@ class Oss
         if (!$this->url) {
             $this->save();
         }
-        $width = $width > 0 ? ',h_' . $width : '';
+        $width = $width > 0 ? ',w_' . $width : '';
         $height = $height > 0 ? ',h_' . $height : '';
         $filePath = $this->changeFilePath();
         return $filePath . '?x-oss-process=image/resize,m_pad' . $width . $height;
@@ -131,7 +131,7 @@ class Oss
      */
     public function getThumb(string $imageUrl, int $width = 0, int $height = 0): string
     {
-        $width = $width > 0 ? ',h_' . $width : '';
+        $width = $width > 0 ? ',w_' . $width : '';
         $height = $height > 0 ? ',h_' . $height : '';
         return $imageUrl . '?x-oss-process=image/resize,m_pad' . $width . $height;
     }
