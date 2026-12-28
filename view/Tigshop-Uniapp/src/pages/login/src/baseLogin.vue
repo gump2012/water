@@ -105,6 +105,15 @@
                 </view>
             </view>
             <view class="btns-box">
+                <view class="rule-text">
+                    <checkbox class="agreement-checkbox" :checked="isChecked" color="var(--general, #ee0a24)" @change="agreementChange" />
+                    <view class="rule-xieyi">
+                        <text @click="isChecked = !isChecked">{{ $t("我已阅读并同意") }}</text>
+                        <text class="special-color" @click.stop="handleLink('/pages/login/mallAgreement?articleSn=fwxy')"> 《{{ $t("服务协议") }}》 </text>
+                        <text @click="isChecked = !isChecked">{{ $t("和") }}</text>
+                        <text class="special-color" @click.stop="handleLink('/pages/login/mallAgreement?articleSn=ysxy')"> 《{{ $t("隐私协议") }}》 </text>
+                    </view>
+                </view>
                 <view class="quick-login">
                     <view class="login-dtit">
                         <text class="tit">{{ $t("其他登录方式") }}</text>
@@ -120,15 +129,6 @@
                             <view class="go-link icon-userlogin" />
                             <view class="text">{{ $t("账号登入") }}</view>
                         </view>
-                    </view>
-                </view>
-                <view class="rule-text">
-                    <tig-checkbox v-model:checked="isChecked" />
-                    <view class="rule-xieyi">
-                        <text @click="isChecked = !isChecked">{{ $t("我已阅读并同意") }}</text>
-                        <text class="special-color" @click.stop="handleLink('/pages/login/mallAgreement?articleSn=fwxy')"> 《{{ $t("服务协议") }}》 </text>
-                        <text @click="isChecked = !isChecked">{{ $t("和") }}</text>
-                        <text class="special-color" @click.stop="handleLink('/pages/login/mallAgreement?articleSn=ysxy')"> 《{{ $t("隐私协议") }}》 </text>
                     </view>
                 </view>
             </view>
@@ -205,6 +205,10 @@ const mobileLogin = () => {
     }
 
     signin();
+};
+
+const agreementChange = (event: any) => {
+    isChecked.value = event.detail.checked;
 };
 
 const handleLoginType = () => {
@@ -567,26 +571,22 @@ const updateUserOpenId = async () => {
     display: flex;
     align-items: center;
     justify-content: center;
-    padding-top: 58rpx;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 58rpx 20rpx 0;
 }
 
-/* #ifdef H5 */
-.login-box {
-    min-height: auto;
+.agreement-checkbox {
+    flex: none;
 }
-
-.btns-box {
-    position: relative;
-    top: auto;
-    margin-top: 80rpx;
-    padding-bottom: calc(40rpx + env(safe-area-inset-bottom));
-}
-/* #endif */
 
 .rule-xieyi {
     display: flex;
     align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
     margin-left: 8rpx;
+    line-height: 1.8;
 }
 
 .btns-box {
@@ -684,4 +684,39 @@ const updateUserOpenId = async () => {
 .special-color {
     color: var(--general);
 }
+
+/* #ifdef H5 */
+.login-box {
+    min-height: auto;
+}
+
+.btns-box {
+    position: relative;
+    top: auto;
+    width: 100%;
+    margin-top: 20rpx;
+    padding-bottom: calc(40rpx + env(safe-area-inset-bottom));
+}
+
+.rule-text {
+    padding-top: 20rpx;
+}
+
+.btns-box .quick-login {
+    margin-top: 40rpx;
+}
+
+.btns-box .login-dtit {
+    height: auto;
+    min-height: 60rpx;
+    margin-bottom: 20rpx;
+}
+
+.btns-box .login-dtit .tit {
+    height: auto;
+    min-height: 60rpx;
+    line-height: 60rpx;
+    overflow: visible;
+}
+/* #endif */
 </style>
