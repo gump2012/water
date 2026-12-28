@@ -21,3 +21,9 @@ runtime/index/*
 LICENSE.txt
 /public/nginx.htaccess
 composer.lock
+
+# Let's Encrypt / ACME 签发流程生成的临时验证目录
+/.well-known/
+# 数据库导出备份，含全库数据，严禁提交
+*.sql.bak
+/database/*.bak
