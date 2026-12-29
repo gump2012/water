@@ -4,6 +4,75 @@
 
 ---
 
+## 0. 快速接入信息（AI 必读）
+
+> ⚠️ **本仓库是公开仓库**：GitHub `gump2012/water` 与 Gitee 镜像 `gump_1_85150091/watergitee` 经 API 核实均为 `public`。
+> 因此**本文件不存放任何登录密码**。SSH 密码由使用者在会话中临时提供，或保存在本机不受 git 跟踪的副本 `/Users/gump/Desktop/water/AGENTS.md`（权限 `600`）中。
+> 向本仓库提交任何内容前，先确认不含密码、私钥、token 等凭据。
+
+### SSH 登录
+
+```bash
+ssh root@39.96.41.191        # 密码不在本文件中，需另行提供
+```
+
+- 主机 `39.96.41.191`（华北2 北京），用户 `root` —— 即当前生产服务器。
+- 改动服务器配置前，先执行 `dig +short lxxshop.com` 确认域名当前解析到的就是这台机器。
+- 服务器**未配置**公钥免密登录，`ssh -o BatchMode=yes` 会直接返回 `Permission denied (publickey,password)`。
+- **推荐改用密钥登录**，从根本上避免密码出现在任何文件里：
+  ```bash
+  ssh-copy-id root@39.96.41.191     # 输入一次密码后，后续免密
+  ```
+
+### 非交互式执行远程命令（macOS 注意事项）
+
+开发机 **没有 `sshpass`**（`which sshpass` 为空），但有系统自带的 `/usr/bin/expect`。用 expect 包一层即可脚本化：
+
+```bash
+# 保存为 /tmp/rc.exp 并 chmod +x
+#!/usr/bin/expect -f
+set timeout 300
+set cmd [lindex $argv 0]
+spawn ssh -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20 root@39.96.41.191 $cmd
+expect {
+    -re "(?i)password:" { send "$env(SSHPW)\r"; exp_continue }
+    eof
+}
+catch wait result
+exit [lindex $result 3]
+```
+
+调用方式：
+```bash
+export SSHPW='<会话中临时提供的密码>'
+SCRIPT='<要在服务器上执行的命令>'
+/tmp/rc.exp "echo $(printf '%s' "$SCRIPT" | base64) | base64 -d | bash"
+```
+
+> 关键技巧：远程命令先 `base64` 编码、到服务器再 `base64 -d | bash`。
+> 否则 expect → ssh → bash → mysql 四层引号嵌套几乎无法正确转义（含 `"`、`$`、反引号、中文时尤其容易出错）。
+> 密码只通过环境变量传入，不要写死在脚本里；用完 `rm -f /tmp/rc.exp`。
+> 另注：macOS 的 zsh 默认开启 `nomatch`，`rm -f /tmp/a*.txt` 若无匹配会**中断整条命令**，清理临时文件时逐个写全路径更稳妥。
+
+### 代码位置
+
+| 位置 | 路径 | Git 远端 / 分支 |
+| :--- | :--- | :--- |
+| 本地主仓库 | `/Users/gump/Desktop/water/git/watergit/water` | `https://github.com/gump2012/water.git` / `main` |
+| 本地 Gitee 镜像 | `/Users/gump/Desktop/water/git/watergitee/watergitee` | `https://gitee.com/gump_1_85150091/watergitee.git` / `develop` |
+| 生产服务器 | `/www/water` | `https://github.com/gump2012/water.git` / `main` |
+| 本文件（仓库副本） | `/Users/gump/Desktop/water/git/watergit/water/AGENTS.md` | 受 git 跟踪，push 到**公开**的 GitHub；不含密码 |
+| 本机根目录副本 | `/Users/gump/Desktop/water/AGENTS.md` | 不在任何 git 仓库内，权限 `600`；比本文件多一条 SSH 密码 |
+
+补充说明：
+
+- GitHub 与 Gitee 是**两套彼此独立的仓库**，不是同一仓库的两个 remote。同步方式是文件级复制内容后，在 Gitee 侧提交到 `develop`。
+- 服务器上 `/www/water` 是**单一 Git 仓库**，`php/`、`view/Tigshop-Admin/`、`view/Tigshop-Uniapp/` 都只是它的子目录，不是独立仓库（详见第 2 节 "Source Code Layout"）。
+- 两份 AGENTS.md 的**除第 0 节密码那一行以外**的内容应保持一致；同步时不要整文件覆盖，否则会把密码带进公开仓库，或把本文件的公开性提示抹掉。
+- 服务器数据库连接方式与账号见 `php/.env`；PHP CLI 为 `/www/server/php/82/bin/php`；supervisorctl 为 `/www/server/panel/pyenv/bin/supervisorctl -c /etc/supervisor/supervisord.conf`。
+
+---
+
 ## 1. Project Overview
 
 * **Project Name**: Tigshop E-Commerce Platform
