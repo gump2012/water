@@ -160,8 +160,10 @@ const getRechargeOrderPay = async (id: number) => {
 
 let intervalId: any = null; // 存储定时器 ID，便于后续清除
 const count = ref(0);
+let paymentConfirmed = false;
 const handlePay = async () => {
     paymentDisabled.value = true;
+    paymentConfirmed = false;
     try {
         if (orderId.value) {
             let result;
@@ -362,6 +364,7 @@ const __checkPayStatus = async () => {
     try {
         const result = await checkPayStatus({ id: orderId.value });
         if (result == 1) {
+            paymentConfirmed = true;
             clearInterval(intervalId);
             //支付成功跳转
             setTimeout(function () {
@@ -378,6 +381,7 @@ const __checkRechargePayStatus = async () => {
     try {
         const result = await checkRechargePayStatus({ id: orderId.value });
         if (result == 1) {
+            paymentConfirmed = true;
             clearInterval(intervalId);
             //支付成功跳转
             uni.showToast({
@@ -432,6 +436,9 @@ const miniProgramPay = (payInfo: any) => {
             }, 1500);
         },
         fail(res: any) {
+            if (paymentConfirmed) {
+                return;
+            }
             uni.showToast({
                 title: t("支付失败"),
                 duration: 1500,
