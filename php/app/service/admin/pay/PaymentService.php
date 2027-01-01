@@ -105,6 +105,17 @@ class PaymentService extends BaseService
             return;
         }
         try {
+            if ((int)$pay_log['order_type'] === 1) {
+                app(UserRechargeOrderService::class)->setRechargePaid($pay_log['order_id']);
+                app(PayLog::class)->where('paylog_id', $pay_log['paylog_id'])->save([
+                    'pay_status' => 1,
+                    'transaction_id' => $transaction_id,
+                    'appid' => $appid
+                ]);
+                \think\facade\Log::info('paySuccess - 充值入账完成, paylog_id: ' . $pay_log['paylog_id']);
+                return;
+            }
+
             //修改支付状态
             app(PayLog::class)->where('paylog_id', $pay_log['paylog_id'])->save([
                 'pay_status' => 1,
@@ -139,10 +150,6 @@ class PaymentService extends BaseService
                         'content' => "您有订单【{$pay_log['order_sn']}】已支付完成，请注意查看",
                         'related_data' => ["order_id" => $pay_log['order_id']]
                     ]);
-                    break;
-                case 1:
-                    //充值
-                    app(UserRechargeOrderService::class)->setRechargePaid($pay_log['order_id']);
                     break;
                 default:
                     break;

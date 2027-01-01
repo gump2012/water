@@ -5,9 +5,11 @@ namespace app\service\admin\finance;
 use app\model\finance\UserRechargeOrder;
 use app\model\finance\UserWithdrawApply;
 use app\model\promotion\RechargeSetting;
+use app\model\user\User;
 use app\service\admin\user\UserService;
 use app\service\common\BaseService;
 use exceptions\ApiException;
+use think\facade\Db;
 use utils\Time;
 use utils\Util;
 
@@ -292,27 +294,40 @@ class UserRechargeOrderService extends BaseService
      */
     public function setRechargePaid(int $order_id): void
     {
-        $order = $this->getDetail($order_id);
-        if ($order['status']) {
-            throw new ApiException(/** LANG */ Util::lang('充值订单状态错误'));
-        }
-        try {
+        Db::transaction(function () use ($order_id): void {
+            $order = UserRechargeOrder::where('order_id', $order_id)->lock(true)->find();
+            if (!$order) {
+                throw new ApiException(/** LANG */ Util::lang('充值申请不存在'));
+            }
+            if ((int)$order->status === UserRechargeOrder::STATUS_SUCCESS) {
+                return;
+            }
+            if ((int)$order->status !== UserRechargeOrder::STATUS_WAIT) {
+                throw new ApiException(/** LANG */ Util::lang('充值订单状态错误'));
+            }
+
             $update_data = [
-                'status' => 1,
+                'status' => UserRechargeOrder::STATUS_SUCCESS,
                 'paid_time' => Time::now(),
             ];
-            /* 更新会员预付款的到款状态 */
-            UserRechargeOrder::where('order_id', $order_id)->save($update_data);
-            /* 修改会员帐户金额 */
-            $user_balance_log = [
-                "balance" => $order["amount"] + $order['discount_money'],
-                "change_desc" => $order["postscript"],
-                "change_type" => 1,
-            ];
-            app(UserBalanceLogService::class)->accountChange($order['user_id'], $user_balance_log);
-        } catch (\Exception $exception) {
-            throw new ApiException(Util::lang($exception->getMessage()));
-        }
+            $updated = UserRechargeOrder::where('order_id', $order_id)
+                ->where('status', UserRechargeOrder::STATUS_WAIT)
+                ->save($update_data);
+            if ($updated === false || $updated === 0) {
+                throw new ApiException(Util::lang('充值订单状态更新失败'));
+            }
+
+            $user = User::where('user_id', $order->user_id)->lock(true)->find();
+            if (!$user) {
+                throw new ApiException(Util::lang('会员不存在'));
+            }
+
+            app(UserService::class)->incBalance(
+                (float)$order->amount + (float)$order->discount_money,
+                (int)$order->user_id,
+                (string)$order->postscript
+            );
+        });
     }
 
 }
