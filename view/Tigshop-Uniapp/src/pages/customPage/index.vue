@@ -115,12 +115,12 @@ onShow(() => {
 
 onShareAppMessage((res) => {
     return {
-        title: configStore.baseInfo.shopTitle
+        title: "佰泉仟福优选商城"
     };
 });
 onShareTimeline(() => {
     return {
-        title: configStore.baseInfo.shopTitle
+        title: "佰泉仟福优选商城"
     };
 });
 </script>
