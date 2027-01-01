@@ -182,6 +182,10 @@ class UserInfoService extends BaseService
             throw new ApiException(/** LANG */Util::lang('会员不存在'));
         }
 
+        if (array_key_exists('birthday', $data) && $data['birthday'] === '') {
+            $data['birthday'] = null;
+        }
+
         $this->getGrowthPoints(1);
 
         if ($user->save($data)) {
